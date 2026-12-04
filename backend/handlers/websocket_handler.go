@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"realtime-polling/realtime"
@@ -35,10 +36,23 @@ func NewWebSocketHandler(
 
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
-		origin := r.Header.Get("Origin")
-		allowedOrigin := os.Getenv("FRONTEND_ORIGIN")
+		origin := strings.TrimRight(r.Header.Get("Origin"), "/")
+		if origin == "" {
+			return false
+		}
 
-		return origin != "" && origin == allowedOrigin
+		envOrigins := strings.TrimSpace(os.Getenv("FRONTEND_ORIGIN"))
+		if envOrigins == "" {
+			return origin == "http://localhost:5173"
+		}
+
+		for _, allowed := range strings.Split(envOrigins, ",") {
+			if origin == strings.TrimRight(strings.TrimSpace(allowed), "/") {
+				return true
+			}
+		}
+
+		return false
 	},
 }
 

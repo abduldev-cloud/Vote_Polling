@@ -33,7 +33,21 @@ function PollDetails() {
 
         loadPoll();
 
-        const wsUrl = import.meta.env.VITE_WS_URL || "ws://localhost:5000";
+        const deriveWsUrl = () => {
+            if (import.meta.env.VITE_WS_URL) {
+                return import.meta.env.VITE_WS_URL.replace(/\/+$/, "");
+            }
+            if (import.meta.env.VITE_API_URL) {
+                return import.meta.env.VITE_API_URL
+                    .replace(/\/api\/?$/, "")
+                    .replace(/^https:/, "wss:")
+                    .replace(/^http:/, "ws:")
+                    .replace(/\/+$/, "");
+            }
+            return "ws://localhost:5000";
+        };
+
+        const wsUrl = deriveWsUrl();
 
         socket = new WebSocket(
             `${wsUrl}/api/polls/${id}/ws`
