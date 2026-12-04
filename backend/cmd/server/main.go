@@ -4,6 +4,8 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"os"
+	"strings"
 	"time"
 
 	"realtime-polling/config"
@@ -84,8 +86,19 @@ func main() {
 	// Initialize Gin
 	router := gin.Default()
 
+	allowedOrigins := []string{"http://localhost:5173"}
+	if envOrigins := strings.TrimSpace(os.Getenv("FRONTEND_ORIGIN")); envOrigins != "" {
+		allowedOrigins = nil
+		for _, o := range strings.Split(envOrigins, ",") {
+			o = strings.TrimRight(strings.TrimSpace(o), "/")
+			if o != "" {
+				allowedOrigins = append(allowedOrigins, o)
+			}
+		}
+	}
+
 	router.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"http://localhost:5173"},
+		AllowOrigins:     allowedOrigins,
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
 		AllowCredentials: false,
