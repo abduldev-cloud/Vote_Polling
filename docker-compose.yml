@@ -1,0 +1,52 @@
+
+# services:
+#   mongodb:
+#     image: mongo:8.0
+#     container_name: polling-mongodb
+#     restart: unless-stopped
+#     ports:
+#       - "127.0.0.1:27017:27017"
+#     environment:
+#       MONGO_INITDB_DATABASE: polling_db
+#     volumes:
+#       - mongodb_data:/data/db
+
+#   redis:
+#     image: redis:7.4-alpine
+#     container_name: polling-redis
+#     restart: unless-stopped
+#     ports:
+#       - "127.0.0.1:6380:6379"
+#     volumes:
+#       - redis_data:/data
+
+# volumes:
+#   mongodb_data:
+#   redis_data:
+
+
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: polling-mongodb
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: polling_db
+    volumes:
+      - mongodb_data:/data/db
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: polling-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  mongodb_data:
+  redis_data:
