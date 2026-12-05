@@ -51,14 +51,7 @@ This starts:
 Create `backend/.env` with your environment variables:
 
 ```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017
-MONGODB_DATABASE=polling_db
-REDIS_ADDR=127.0.0.1:6380
-REDIS_PASSWORD=
-REDIS_DB=0
-JWT_SECRET=your-secret-key-with-at-least-32-characters
-FRONTEND_ORIGIN=http://localhost:5173
+refer the .env.example file
 ```
 
 > **Notes:**
