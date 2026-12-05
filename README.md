@@ -22,6 +22,7 @@ Vote-Polling/
 │   ├── realtime/         # WebSocket hub & Redis Pub/Sub subscriber
 │   └── services/         # Auth, poll, and vote business logic
 ├── frontend/             # React + Vite client
+│   └── vercel.json       # Vercel SPA rewrite rules
 └── docker-compose.yml    # MongoDB & Redis services
 ```
 
@@ -57,9 +58,13 @@ REDIS_ADDR=127.0.0.1:6380
 REDIS_PASSWORD=
 REDIS_DB=0
 JWT_SECRET=your-secret-key-with-at-least-32-characters
+FRONTEND_ORIGIN=http://localhost:5173
 ```
 
-> **Note:** `JWT_SECRET` must be at least 32 characters long.
+> **Notes:**
+> - `JWT_SECRET` must be at least 32 characters long.
+> - `FRONTEND_ORIGIN` supports comma-separated origins (used by both CORS and WebSocket origin checks) and defaults to `http://localhost:5173` if unset.
+> - **MongoDB Transactions:** `DELETE /api/polls/:id` uses MongoDB multi-document transactions, which work out of the box on MongoDB Atlas. A standalone local Docker `mongo` container does not support transactions unless initialized as a replica set.
 
 Run the Go server:
 
@@ -71,7 +76,17 @@ go run ./cmd/server
 
 The backend will start on `http://localhost:5000`.
 
-### 3. Run the Frontend
+### 3. Configure & Run the Frontend
+
+*(Optional)* Create `frontend/.env` if pointing to a custom backend URL (defaults to `http://localhost:5000/api` and derives WebSocket URL automatically):
+
+```env
+VITE_API_URL=http://localhost:5000/api
+# Optional: overrides the WebSocket base URL (otherwise derived from VITE_API_URL)
+# VITE_WS_URL=ws://localhost:5000
+```
+
+Install dependencies and start the dev server:
 
 ```bash
 cd frontend
@@ -80,6 +95,32 @@ npm run dev
 ```
 
 The frontend dev server will start on `http://localhost:5173`.
+
+## Production Build & Deployment
+
+### Backend (e.g., Render)
+Build the binary:
+```bash
+cd backend
+go build -o server ./cmd/server
+```
+Set these environment variables in your host:
+- `MONGODB_URI`, `MONGODB_DATABASE` (e.g., MongoDB Atlas)
+- `REDIS_ADDR`, `REDIS_PASSWORD`, `REDIS_DB`
+- `JWT_SECRET` (32+ characters)
+- `FRONTEND_ORIGIN` (e.g., `https://your-app.vercel.app`)
+- `GIN_MODE=release`
+
+### Frontend (e.g., Vercel)
+Build the static bundle:
+```bash
+cd frontend
+npm run build
+```
+When deploying to Vercel:
+- Set **Root Directory** to `frontend`.
+- Set `VITE_API_URL` to your deployed backend URL (e.g., `https://your-api.onrender.com/api`). WebSocket URLs (`wss://...`) are derived automatically unless `VITE_WS_URL` is set.
+- `frontend/vercel.json` is included so client-side routes work on page refresh.
 
 ## API Endpoints
 
